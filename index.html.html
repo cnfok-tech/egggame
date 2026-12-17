@@ -1,0 +1,1791 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>小小廚神：雞蛋大冒險</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --cream-bg: #FFF9EB;
+      --warm-yellow: #FFD166;
+      --egg-orange: #F4A261;
+      --market-red: #D63E34;
+      --veggie-green: #2A9D8F;
+      --ink-brown: #4A3728;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Noto Sans TC', sans-serif;
+      background-color: var(--cream-bg);
+      color: var(--ink-brown);
+      background-image:
+        radial-gradient(#FFE59E 1.5px, transparent 1.5px),
+        radial-gradient(#FAD8A0 1.5px, transparent 1.5px);
+      background-size: 36px 36px;
+      background-position: 0 0, 18px 18px;
+      min-height: 100vh;
+    }
+
+    /* 繪本立體按鈕 */
+    .btn-primary {
+      background: linear-gradient(180deg, #FFB703 0%, #FB8500 100%);
+      color: #FFFFFF;
+      border: 3px solid #B55400;
+      box-shadow: 0 5px 0 #B55400, 0 8px 15px rgba(181, 84, 0, 0.25);
+      transition: transform 0.1s ease, box-shadow 0.1s ease, filter 0.15s ease;
+    }
+    .btn-primary:hover:not(:disabled) {
+      filter: brightness(1.06);
+    }
+    .btn-primary:active:not(:disabled) {
+      transform: translateY(4px);
+      box-shadow: 0 1px 0 #B55400;
+    }
+    .btn-primary:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-green {
+      background: linear-gradient(180deg, #40C0A8 0%, #2A9D8F 100%);
+      color: #FFFFFF;
+      border: 3px solid #1C6B61;
+      box-shadow: 0 5px 0 #1C6B61, 0 8px 15px rgba(28, 107, 97, 0.25);
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+    }
+    .btn-green:active:not(:disabled) {
+      transform: translateY(4px);
+      box-shadow: 0 1px 0 #1C6B61;
+    }
+
+    .btn-cream {
+      background: #FFFFFF;
+      color: #4A3728;
+      border: 3px solid #E2C799;
+      box-shadow: 0 4px 0 #D4B47C;
+      transition: transform 0.1s ease, box-shadow 0.1s ease, border-color 0.15s ease;
+    }
+    .btn-cream:hover:not(:disabled) {
+      border-color: #FB8500;
+    }
+    .btn-cream:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #D4B47C;
+    }
+
+    /* 香港傳統市場紅白招牌 */
+    .hk-signboard {
+      background: #FFFDF7;
+      border: 4px solid #D63E34;
+      box-shadow: 0 4px 0 #9E261E, 0 8px 16px rgba(0, 0, 0, 0.1);
+    }
+
+    .card-selected {
+      background: #FFF4D6 !important;
+      border-color: #FB8500 !important;
+      box-shadow: 0 4px 0 #D96B00 !important;
+      transform: translateY(-2px);
+    }
+
+    /* 動畫 */
+    @keyframes bounceIn {
+      0% { transform: scale(0.88); opacity: 0; }
+      65% { transform: scale(1.03); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-bounce-in {
+      animation: bounceIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes floatEgg {
+      0%, 100% { transform: translateY(0px) rotate(-2deg); }
+      50% { transform: translateY(-8px) rotate(2deg); }
+    }
+    .animate-float {
+      animation: floatEgg 2.8s ease-in-out infinite;
+    }
+
+    #cookCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      cursor: grab;
+    }
+    #cookCanvas:active {
+      cursor: grabbing;
+    }
+  </style>
+</head>
+<body class="flex flex-col min-h-screen">
+
+  <!-- 頂部導覽列 -->
+  <header class="w-full max-w-5xl mx-auto px-3 pt-3 sm:px-5 sm:pt-4">
+    <div class="bg-white/95 backdrop-blur-sm border-4 border-[#FFD166] rounded-3xl px-4 py-2.5 shadow-md flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 cursor-pointer" onclick="goHome()">
+        <div class="w-11 h-11 rounded-2xl bg-[#FFF3C4] border-2 border-[#FB8500] flex items-center justify-center text-2xl shadow-sm">
+          🍳
+        </div>
+        <div>
+          <h1 class="font-black text-lg sm:text-xl text-[#4A3728] leading-tight">小小廚神：雞蛋大冒險</h1>
+          <p class="text-[11px] sm:text-xs font-medium text-[#8D6E52]">小學五年級 · 健康飲食與烹飪教室</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button id="btnOpenBook" class="btn-cream px-3 py-1.5 rounded-2xl text-xs sm:text-sm font-bold flex items-center gap-1.5">
+          <span>📒</span>
+          <span>料理收集圖鑑 (<span id="bookCountBadge">0</span>)</span>
+        </button>
+        <button id="btnMute" class="btn-cream w-10 h-10 rounded-2xl text-lg flex items-center justify-center" title="音效開關">
+          🔊
+        </button>
+      </div>
+    </div>
+
+    <!-- 遊戲步驟進度導覽列 -->
+    <div id="stepIndicator" class="hidden mt-3 bg-white/90 border-2 border-[#F0D9A8] rounded-2xl px-4 py-2 flex items-center justify-between text-xs sm:text-sm font-bold max-w-2xl mx-auto shadow-sm">
+      <div id="step1Pill" class="flex items-center gap-1.5 text-[#D63E34]">
+        <span class="w-6 h-6 rounded-full bg-[#D63E34] text-white flex items-center justify-center text-xs">1</span>
+        <span>香港市場採購</span>
+      </div>
+      <div class="h-1 flex-1 mx-2 rounded-full bg-[#F2E2BE]"></div>
+      <div id="step2Pill" class="flex items-center gap-1.5 text-[#B0987E]">
+        <span class="w-6 h-6 rounded-full bg-[#E5D3B0] text-white flex items-center justify-center text-xs">2</span>
+        <span>家庭廚房烹飪</span>
+      </div>
+      <div class="h-1 flex-1 mx-2 rounded-full bg-[#F2E2BE]"></div>
+      <div id="step3Pill" class="flex items-center gap-1.5 text-[#B0987E]">
+        <span class="w-6 h-6 rounded-full bg-[#E5D3B0] text-white flex items-center justify-center text-xs">3</span>
+        <span>營養價值教室</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- 主內容容器 -->
+  <main class="flex-1 w-full max-w-5xl mx-auto px-3 py-4 sm:px-5 sm:py-5 flex flex-col">
+
+    <!-- ==================== 畫面 0：歡迎頁 ==================== -->
+    <section id="screenWelcome" class="animate-bounce-in flex-1 flex flex-col items-center justify-center text-center bg-white/95 border-4 border-[#FFD166] rounded-[2rem] p-6 sm:p-10 shadow-xl">
+      <!-- 繪本風格 SVG 雞蛋廚師 -->
+      <div class="animate-float mb-4">
+        <svg width="150" height="145" viewBox="0 0 150 145" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M45 48 C30 45, 28 22, 48 20 C52 6, 75 4, 85 16 C100 6, 120 18, 112 36 C126 40, 120 58, 105 56 Z" fill="#FFFFFF" stroke="#4A3728" stroke-width="4" stroke-linejoin="round"/>
+          <rect x="48" y="45" width="56" height="14" rx="5" fill="#FFF4D6" stroke="#4A3728" stroke-width="4"/>
+          <path d="M75 56 C42 56, 26 92, 32 118 C36 136, 54 140, 75 140 C96 140, 114 136, 118 118 C124 92, 108 56, 75 56 Z" fill="#FFE09E" stroke="#4A3728" stroke-width="4"/>
+          <ellipse cx="75" cy="108" rx="34" ry="24" fill="#FFF9EB"/>
+          <circle cx="59" cy="96" r="5" fill="#4A3728"/>
+          <circle cx="91" cy="96" r="5" fill="#4A3728"/>
+          <circle cx="57" cy="94" r="1.8" fill="#FFFFFF"/>
+          <circle cx="89" cy="94" r="1.8" fill="#FFFFFF"/>
+          <ellipse cx="48" cy="104" rx="6" ry="3.5" fill="#FF9E99"/>
+          <ellipse cx="102" cy="104" rx="6" ry="3.5" fill="#FF9E99"/>
+          <path d="M66 105 Q75 116 84 105" stroke="#4A3728" stroke-width="3.5" stroke-linecap="round"/>
+          <path d="M116 102 L134 86" stroke="#4A3728" stroke-width="5" stroke-linecap="round"/>
+          <rect x="129" y="70" width="14" height="18" rx="3" transform="rotate(35 129 70)" fill="#FB8500" stroke="#4A3728" stroke-width="3"/>
+        </svg>
+      </div>
+
+      <span class="inline-block bg-[#FFE8B6] text-[#B55400] font-bold px-4 py-1 rounded-full text-sm mb-3 border-2 border-[#FFD166]">
+        🍳 小學五年級 · 互動飲食教育遊戲
+      </span>
+      <h2 class="text-3xl sm:text-5xl font-black text-[#4A3728] tracking-wide mb-3">
+        小小廚神：雞蛋大冒險
+      </h2>
+      <p class="text-base sm:text-lg text-[#6E543E] max-w-xl mb-6 leading-relaxed">
+        一顆小小的雞蛋，竟然能夠變化出許多美味料理！<br/>
+        一起前往<span class="font-bold text-[#D63E34]">香港市場採購食材</span>、回到廚房動手烹煮各種蛋料理，並深入認識雞蛋的<span class="font-bold text-[#2A9D8F]">豐富營養價值</span>吧！
+      </p>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 w-full max-w-2xl mb-7 text-left">
+        <div class="bg-[#FFF4EE] border-3 border-[#F5B4A9] rounded-2xl p-3.5 flex items-center gap-3">
+          <div class="text-3xl">🛒</div>
+          <div>
+            <div class="font-black text-[#D63E34] text-sm">1. 香港市場採購</div>
+            <div class="text-xs text-[#6E543E]">學習挑選新鮮雞蛋，並自由搭配 1 至 2 種食材</div>
+          </div>
+        </div>
+        <div class="bg-[#FFF9E6] border-3 border-[#FFD166] rounded-2xl p-3.5 flex items-center gap-3">
+          <div class="text-3xl">🍳</div>
+          <div>
+            <div class="font-black text-[#C97100] text-sm">2. 家庭廚房烹飪</div>
+            <div class="text-xs text-[#6E543E]">拖曳打蛋、畫圈攪拌、投入配料與掌握火候</div>
+          </div>
+        </div>
+        <div class="bg-[#EDF9F7] border-3 border-[#99DDD3] rounded-2xl p-3.5 flex items-center gap-3">
+          <div class="text-3xl">🧠</div>
+          <div>
+            <div class="font-black text-[#2A9D8F] text-sm">3. 營養價值教室</div>
+            <div class="text-xs text-[#6E543E]">探索五大營養寶藏，完成測驗累積星星</div>
+          </div>
+        </div>
+      </div>
+
+      <button id="btnStartGame" class="btn-primary px-10 py-4 rounded-3xl text-xl sm:text-2xl font-black tracking-wider">
+        出發前往市場採購 🚀
+      </button>
+    </section>
+
+    <!-- ==================== 畫面 1：第一站 香港市場採購 ==================== -->
+    <section id="screenMarket" class="hidden animate-bounce-in flex-1 flex flex-col gap-4">
+      <div class="hk-signboard rounded-3xl px-5 py-3.5 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-3">
+          <span class="text-3xl">🏮</span>
+          <div>
+            <h2 class="font-black text-xl sm:text-2xl text-[#D63E34]">第一站：香港傳統市場</h2>
+            <p class="text-xs sm:text-sm text-[#5C4432]">步驟一：先選擇一種雞蛋；步驟二：自由選擇 1 至 2 種配搭食材。</p>
+          </div>
+        </div>
+        <div class="bg-[#FFEFEF] border-2 border-[#E04F43] text-[#D63E34] px-3 py-1 rounded-full text-xs font-black">
+          📍 傳統市場 · 每日新鮮送達
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 flex-1">
+        <div class="lg:col-span-2 flex flex-col gap-4">
+          <!-- 步驟 A：雞蛋攤位 -->
+          <div class="bg-white/95 border-4 border-[#FFD166] rounded-3xl p-4 sm:p-5 shadow-md">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <h3 class="font-black text-lg text-[#4A3728] flex items-center gap-2">
+                <span class="bg-[#FB8500] text-white w-7 h-7 rounded-full inline-flex items-center justify-center text-sm">A</span>
+                <span>雞蛋攤位：選擇您的雞蛋</span>
+              </h3>
+              <button id="btnEggTip" class="text-xs font-bold bg-[#FFF3C4] text-[#9C5700] border-2 border-[#FFD166] px-3 py-1 rounded-full hover:bg-[#FFE899]">
+                💡 挑選新鮮雞蛋三大秘訣
+              </button>
+            </div>
+
+            <div id="eggTipBox" class="hidden mb-3 bg-[#FFFBEA] border-2 border-dashed border-[#FB8500] rounded-2xl p-3 text-xs sm:text-sm text-[#5C4432] space-y-1">
+              <div class="font-black text-[#C97100]">🔍 市場老闆分享：挑選新鮮雞蛋三大秘訣！</div>
+              <div>1. <strong>觀察蛋殼：</strong>新鮮雞蛋的表面會略帶粗糙感，不宜選擇過於光滑的蛋殼。</div>
+              <div>2. <strong>輕輕搖晃：</strong>拿起雞蛋輕輕搖動，<strong>沒有聲音</strong>代表內部飽滿新鮮；若有水聲則表示已經不新鮮。</div>
+              <div>3. <strong>查看日期：</strong>購買包裝雞蛋時，請留意有效食用日期，帶回家後應放入冰箱冷藏保存。</div>
+            </div>
+
+            <div id="eggListGrid" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <!-- JS 動態生成 3 種雞蛋 -->
+            </div>
+          </div>
+
+          <!-- 步驟 B：配搭食材攤位 -->
+          <div class="bg-white/95 border-4 border-[#99DDD3] rounded-3xl p-4 sm:p-5 shadow-md">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <h3 class="font-black text-lg text-[#4A3728] flex items-center gap-2">
+                <span class="bg-[#2A9D8F] text-white w-7 h-7 rounded-full inline-flex items-center justify-center text-sm">B</span>
+                <span>配搭食材攤位：選擇 1 至 2 種食材</span>
+              </h3>
+              <span id="partnerCountText" class="text-xs font-bold bg-[#E6F7F5] text-[#1C6B61] px-3 py-1 rounded-full border border-[#99DDD3]">
+                已選擇：0 / 2 種
+              </span>
+            </div>
+
+            <div id="ingredientGrid" class="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+              <!-- JS 動態生成 10 種配搭食材 -->
+            </div>
+          </div>
+        </div>
+
+        <!-- 右側：我的購物籃 -->
+        <div class="bg-white/95 border-4 border-[#E2C799] rounded-3xl p-4 sm:p-5 shadow-md flex flex-col justify-between">
+          <div>
+            <h3 class="font-black text-lg text-[#4A3728] flex items-center gap-2 pb-2 border-b-2 border-[#F5E7CC]">
+              <span>🧺</span>
+              <span>我的購物籃</span>
+            </h3>
+
+            <div id="basketContent" class="my-4 space-y-3 min-h-[160px]">
+              <div class="text-center text-sm text-[#A88D72] py-8">
+                購物籃目前是空的。<br/>請先選擇雞蛋與配搭食材！
+              </div>
+            </div>
+
+            <div id="marketFeedback" class="hidden bg-[#FFF4D6] border-2 border-[#FFD166] rounded-2xl p-3 text-xs font-bold text-[#8A5100] mb-3"></div>
+          </div>
+
+          <button id="btnGoKitchen" disabled class="btn-primary w-full py-3.5 rounded-2xl text-base sm:text-lg font-black">
+            回家開始烹飪 🏠🍳
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 畫面 2：第二站 家庭廚房烹飪 ==================== -->
+    <section id="screenKitchen" class="hidden animate-bounce-in flex-1 flex flex-col gap-4">
+      <div class="bg-white/95 border-4 border-[#FFD166] rounded-3xl px-5 py-3.5 shadow-md flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="font-black text-xl sm:text-2xl text-[#C97100]">第二站：家庭廚房烹飪</h2>
+          <p class="text-xs sm:text-sm text-[#6E543E]">依據採購的食材選擇菜式與烹調方法，並透過拖曳、攪拌與控火完成料理。</p>
+        </div>
+        <button id="btnBackToMarket" class="btn-cream px-3 py-1.5 rounded-2xl text-xs font-bold">
+          ⬅️ 返回重新選購
+        </button>
+      </div>
+
+      <!-- 子階段 2A：選擇菜式與烹調方法 -->
+      <div id="kitchenChoosePanel" class="bg-white/95 border-4 border-[#F0D9A8] rounded-3xl p-4 sm:p-6 shadow-md space-y-5">
+        <div>
+          <h3 class="font-black text-lg text-[#4A3728] mb-2.5 flex items-center gap-2">
+            <span>🍽️</span><span>1. 為您推薦的蛋料理（請選擇一項）</span>
+          </h3>
+          <div id="recipeOptionsGrid" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <!-- JS 動態推薦菜式 -->
+          </div>
+        </div>
+
+        <div>
+          <h3 class="font-black text-lg text-[#4A3728] mb-2.5 flex items-center gap-2">
+            <span>🔥</span><span>2. 選擇烹調方法（蒸、煎、炒）</span>
+          </h3>
+          <div id="cookingMethodGrid" class="flex flex-wrap gap-3">
+            <!-- 蒸、煎、炒 -->
+          </div>
+          <p id="methodHintText" class="mt-2 text-xs sm:text-sm font-bold text-[#2A9D8F]"></p>
+        </div>
+
+        <div class="pt-2 flex justify-end">
+          <button id="btnStartCookingAction" disabled class="btn-primary px-8 py-3.5 rounded-2xl text-lg font-black">
+            進入廚房，動手烹飪 👩‍🍳
+          </button>
+        </div>
+      </div>
+
+      <!-- 子階段 2B：Canvas 多元互動手勢烹飪區 -->
+      <div id="kitchenPlayPanel" class="hidden bg-white/95 border-4 border-[#FB8500] rounded-3xl p-3 sm:p-5 shadow-md flex flex-col gap-3">
+        <!-- 頂部步驟資訊欄 -->
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b-2 border-[#F5E7CC]">
+          <div class="flex items-center gap-2">
+            <span id="cookingMethodBadge" class="inline-block bg-[#FFE8B6] text-[#B55400] text-xs font-black px-3 py-1 rounded-full">蒸</span>
+            <h3 id="cookingDishTitle" class="font-black text-lg sm:text-2xl text-[#4A3728]">蝦仁蒸蛋</h3>
+          </div>
+          <div id="cookingStepBadge" class="bg-[#2A9D8F] text-white text-xs sm:text-sm font-black px-4 py-1.5 rounded-full">
+            步驟 1 / 4
+          </div>
+        </div>
+
+        <!-- 操作指引與進度條 -->
+        <div class="bg-[#FFF8E6] border-2 border-[#FFD166] rounded-2xl px-4 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <div id="gestureTitle" class="font-black text-sm sm:text-base text-[#B55400]">步驟一：向下拖曳雞蛋進行打蛋</div>
+            <div id="gestureDesc" class="text-xs sm:text-sm text-[#5C4432]">請按住上方的雞蛋，向下拖曳至玻璃碗口處敲開蛋殼。</div>
+          </div>
+          <div class="sm:w-48 shrink-0">
+            <div class="flex justify-between text-[11px] font-bold text-[#785E45] mb-1">
+              <span>目前步驟進度</span>
+              <span id="stepPctText">0%</span>
+            </div>
+            <div class="w-full h-3 bg-[#EFE2C2] rounded-full overflow-hidden border border-[#D4B47C]">
+              <div id="cookProgressBar" class="h-full bg-gradient-to-r from-[#FFB703] to-[#2A9D8F] transition-all duration-150" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 互動繪圖畫布 -->
+        <div id="canvasWrapper" class="relative w-full h-[310px] sm:h-[360px] rounded-3xl overflow-hidden border-4 border-[#E8C98A] bg-[#FFFDF5]">
+          <canvas id="cookCanvas"></canvas>
+        </div>
+
+        <!-- 輔助操作按鈕（特別適用於「蒸」長按或觸控替代） -->
+        <div id="auxControlBar" class="hidden flex justify-center">
+          <button id="btnHoldSteam" class="btn-primary px-8 py-3 rounded-2xl text-base font-black">
+            ♨️ 按住維持穩定蒸氣
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 畫面 3：第三站 營養價值教室 ==================== -->
+    <section id="screenResult" class="hidden animate-bounce-in flex-1 flex flex-col gap-4">
+      <div class="bg-white/95 border-4 border-[#FFD166] rounded-3xl p-5 sm:p-7 shadow-xl text-center relative overflow-hidden">
+        <span class="inline-block bg-[#E6F7F5] text-[#1C6B61] font-black text-xs sm:text-sm px-4 py-1 rounded-full border-2 border-[#99DDD3] mb-2">
+          🎉 料理完成！香噴噴上桌囉！
+        </span>
+        <div id="finalDishEmoji" class="text-7xl sm:text-8xl my-2 animate-float">🍳</div>
+        <h2 id="finalDishName" class="font-black text-2xl sm:text-4xl text-[#4A3728]">番茄炒蛋</h2>
+        <p id="finalDishPraise" class="text-sm sm:text-base text-[#6E543E] max-w-xl mx-auto mt-2 leading-relaxed">
+          表現非常出色，小小廚神！這道料理色澤金黃誘人，家人品嚐後一定會讚不絕口。
+        </p>
+      </div>
+
+      <!-- 雞蛋五大營養價值 -->
+      <div class="bg-white/95 border-4 border-[#99DDD3] rounded-3xl p-4 sm:p-6 shadow-md">
+        <h3 class="font-black text-xl text-[#1C6B61] mb-3 flex items-center gap-2">
+          <span>🥚</span><span>雞蛋的五大營養價值</span>
+        </h3>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          <div class="bg-[#FFF4EE] border-2 border-[#F5B4A9] rounded-2xl p-3.5">
+            <div class="flex items-center justify-between mb-1">
+              <span class="font-black text-[#D63E34]">💪 蛋白質</span>
+              <span class="text-xs font-bold bg-white px-2 py-0.5 rounded-full text-[#D63E34]">含量豐富</span>
+            </div>
+            <p class="text-xs sm:text-sm text-[#5C4432]">有助於<strong>身體長高與修補肌肉</strong>，讓體格更加強壯有活力。</p>
+          </div>
+
+          <div class="bg-[#FFF9E6] border-2 border-[#FFD166] rounded-2xl p-3.5">
+            <div class="flex items-center justify-between mb-1">
+              <span class="font-black text-[#C97100]">🧠 卵磷脂與膽鹼</span>
+              <span class="text-xs font-bold bg-white px-2 py-0.5 rounded-full text-[#C97100]">健腦營養</span>
+            </div>
+            <p class="text-xs sm:text-sm text-[#5C4432]">幫助大腦<strong>提升記憶力與思考能力</strong>，上課學習更加專注。</p>
+          </div>
+
+          <div class="bg-[#EDF9F7] border-2 border-[#99DDD3] rounded-2xl p-3.5">
+            <div class="flex items-center justify-between mb-1">
+              <span class="font-black text-[#2A9D8F]">👀 維生素 A 與葉黃素</span>
+              <span class="text-xs font-bold bg-white px-2 py-0.5 rounded-full text-[#2A9D8F]">護眼幫手</span>
+            </div>
+            <p class="text-xs sm:text-sm text-[#5C4432]">能夠<strong>保護眼睛健康</strong>，閱讀書籍與使用電腦時不容易疲勞。</p>
+          </div>
+
+          <div class="bg-[#F0F7FF] border-2 border-[#A8CCF5] rounded-2xl p-3.5">
+            <div class="flex items-center justify-between mb-1">
+              <span class="font-black text-[#2B6CB0]">🦴 維生素 D 與鈣質</span>
+              <span class="text-xs font-bold bg-white px-2 py-0.5 rounded-full text-[#2B6CB0]">骨骼強健</span>
+            </div>
+            <p class="text-xs sm:text-sm text-[#5C4432]">幫助身體吸收鈣質，使<strong>牙齒與骨骼更加強健</strong>。</p>
+          </div>
+
+          <div class="bg-[#FDF0F6] border-2 border-[#F0B4D0] rounded-2xl p-3.5">
+            <div class="flex items-center justify-between mb-1">
+              <span class="font-black text-[#B83280]">❤️ 鐵質</span>
+              <span class="text-xs font-bold bg-white px-2 py-0.5 rounded-full text-[#B83280]">充沛活力</span>
+            </div>
+            <p class="text-xs sm:text-sm text-[#5C4432]">參與紅血球的製造，讓我們<strong>臉色紅潤、每天精神飽滿</strong>。</p>
+          </div>
+
+          <!-- 配搭食材營養加乘 -->
+          <div class="bg-[#FFF4D6] border-2 border-[#FB8500] rounded-2xl p-3.5">
+            <div class="font-black text-[#B55400] mb-1">✨ 本次食材配搭的營養加乘</div>
+            <div id="partnerNutritionText" class="text-xs sm:text-sm text-[#5C4432] space-y-1"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 五年級營養小測驗 -->
+      <div class="bg-white/95 border-4 border-[#FFD166] rounded-3xl p-4 sm:p-6 shadow-md">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <h3 class="font-black text-xl text-[#4A3728]">📝 五年級營養小測驗（答對可獲得星星獎勵）</h3>
+          <span id="quizScoreBadge" class="bg-[#FFF3C4] text-[#9C5700] border-2 border-[#FFD166] px-3 py-1 rounded-full text-xs font-black">
+            已獲得星星：0 / 2 ⭐
+          </span>
+        </div>
+
+        <div id="quizContainer" class="space-y-4"></div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-center gap-3 pb-4">
+        <button id="btnCookAgain" class="btn-primary px-8 py-3.5 rounded-2xl text-lg font-black">
+          再次前往市場製作新料理 🔄
+        </button>
+        <button id="btnResultOpenBook" class="btn-green px-6 py-3.5 rounded-2xl text-lg font-black">
+          查看料理收集圖鑑 📒
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 彈窗：料理收集圖鑑 -->
+  <div id="bookModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-3">
+    <div class="animate-bounce-in bg-[#FFFDF7] border-4 border-[#FFD166] rounded-3xl max-w-2xl w-full p-5 sm:p-6 shadow-2xl max-h-[85vh] flex flex-col">
+      <div class="flex items-center justify-between pb-3 border-b-2 border-[#F5E7CC]">
+        <div>
+          <h3 class="font-black text-xl text-[#4A3728]">📒 小小廚神料理收集圖鑑</h3>
+          <p class="text-xs text-[#785E45]">嘗試不同的雞蛋與食材配搭，解鎖更多美味蛋料理吧！</p>
+        </div>
+        <button id="btnCloseBook" class="btn-cream w-9 h-9 rounded-xl font-black">✕</button>
+      </div>
+
+      <div id="bookGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-3 my-4 overflow-y-auto pr-1"></div>
+
+      <div class="pt-2 border-t-2 border-[#F5E7CC] flex items-center justify-between text-xs font-bold text-[#785E45]">
+        <span id="bookStatsText">累計已解鎖：0 道菜式</span>
+        <span id="totalStarsText">測驗總星星：0 ⭐</span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * ============================================================================
+     * 《小小廚神：雞蛋大冒險》規範繁體書面語版 + 多元手勢物理動畫引擎
+     * ============================================================================
+     */
+
+    // 1. Web Audio API 可愛互動音效合成器
+    class CuteSound {
+      constructor() {
+        this.ctx = null;
+        this.muted = false;
+      }
+      init() {
+        if (!this.ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) this.ctx = new AC();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+      }
+      toggleMute() {
+        this.muted = !this.muted;
+        return this.muted;
+      }
+      playPop() {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(520, now);
+        osc.frequency.exponentialRampToValueAtTime(880, now + 0.09);
+        gain.gain.setValueAtTime(0.18, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.13);
+      }
+      playCrack() {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const bufferSize = Math.floor(this.ctx.sampleRate * 0.08);
+        const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.2));
+        }
+        const noise = this.ctx.createBufferSource();
+        noise.buffer = buffer;
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(2200, now);
+        const gain = this.ctx.createGain();
+        gain.gain.setValueAtTime(0.38, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+        noise.connect(filter);
+        filter.connect(gain);
+        gain.connect(this.ctx.destination);
+        noise.start(now);
+      }
+      playSizzle() {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const bufferSize = Math.floor(this.ctx.sampleRate * 0.14);
+        const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          data[i] = (Math.random() * 2 - 1) * (1 - i / bufferSize);
+        }
+        const noise = this.ctx.createBufferSource();
+        noise.buffer = buffer;
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = 'highpass';
+        filter.frequency.setValueAtTime(2600, now);
+        const gain = this.ctx.createGain();
+        gain.gain.setValueAtTime(0.11, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+        noise.connect(filter);
+        filter.connect(gain);
+        gain.connect(this.ctx.destination);
+        noise.start(now);
+      }
+      playWin() {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((f, idx) => {
+          const now = this.ctx.currentTime + idx * 0.1;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(f, now);
+          gain.gain.setValueAtTime(0.22, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.31);
+        });
+      }
+    }
+    const sfx = new CuteSound();
+
+    // 2. 遊戲資料庫（全書面語）
+    const EGG_TYPES = [
+      { id: 'fresh', name: '鮮雞蛋', emoji: '🥚', desc: '蛋香清爽、價格實惠，非常適合日常蒸蛋與炒蛋。' },
+      { id: 'hubei', name: '土雞蛋', emoji: '🥚', desc: '蛋黃色澤紅潤香濃，製作蒸蛋與滑蛋更為誘人。' },
+      { id: 'freerange', name: '走地雞蛋', emoji: '🥚', desc: '雞隻自由活動，蛋黃飽滿富有彈性，營養價值高。' }
+    ];
+
+    const INGREDIENTS = [
+      { id: 'tomato', name: '番茄', emoji: '🍅', benefit: '富含<strong>茄紅素</strong>與<strong>維生素 C</strong>，酸甜開胃並具有抗氧化作用。' },
+      { id: 'shrimp', name: '蝦仁', emoji: '🦐', benefit: '含有優質<strong>蛋白質</strong>與<strong>鈣質</strong>，與雞蛋搭配更顯鮮甜。' },
+      { id: 'scallion', name: '蔥花', emoji: '🧅', benefit: '散發清新香氣，含有<strong>維生素 K</strong>，讓料理更具風味。' },
+      { id: 'onion', name: '洋蔥', emoji: '🧅', benefit: '烹煮後自然甘甜，含有<strong>膳食纖維</strong>，有助於腸胃健康。' },
+      { id: 'ham', name: '火腿', emoji: '🥓', benefit: '增添鹹香風味，但鈉含量較高，建議適量搭配食用。' },
+      { id: 'corn', name: '玉米', emoji: '🌽', benefit: '含有<strong>膳食纖維</strong>與<strong>葉黃素</strong>，色澤金黃且口感甜脆。' },
+      { id: 'spinach', name: '菠菜', emoji: '🥬', benefit: '鐵質與<strong>維生素 A、C</strong>十分豐富，有助於維持好氣色。' },
+      { id: 'mushroom', name: '香菇', emoji: '🍄', benefit: '含有<strong>維生素 D</strong>與獨特香氣，與蒸蛋是絕佳組合。' },
+      { id: 'tofu', name: '豆腐', emoji: '🧈', benefit: '口感滑嫩，富含<strong>植物性蛋白質</strong>與<strong>鈣質</strong>，有助骨骼發展。' },
+      { id: 'cheese', name: '起司', emoji: '🧀', benefit: '奶香濃郁，富含<strong>鈣質</strong>，使牙齒與骨骼更加強健。' }
+    ];
+
+    const COOKING_METHODS = [
+      { id: '蒸', name: '蒸', emoji: '♨️', tip: '隔水加熱維持穩定蒸氣，能蒸出如布丁般滑嫩的蒸蛋。' },
+      { id: '煎', name: '煎', emoji: '🥞', tip: '以小火慢煎並適時翻面，讓蛋液外皮呈現金黃微脆的口感。' },
+      { id: '炒', name: '炒', emoji: '🍳', tip: '以中大火連續翻炒，鎖住食材汁液並炒出香嫩金黃的蛋塊。' }
+    ];
+
+    const RECIPE_DATABASE = [
+      { keys: ['tomato'], name: '番茄炒蛋', emoji: '🍅🍳', bestMethod: '炒', praise: '酸甜濃郁的番茄汁包裹著金黃滑蛋，既開胃又下飯！' },
+      { keys: ['shrimp'], name: '蝦仁蒸蛋', emoji: '🦐🍮', bestMethod: '蒸', praise: '鮮甜爽口的蝦仁搭配滑嫩蒸蛋，口感細膩如布丁！' },
+      { keys: ['onion'], name: '洋蔥炒蛋', emoji: '🧅🍳', bestMethod: '炒', praise: '炒熟後的洋蔥散發自然甘甜，與雞蛋完美融合！' },
+      { keys: ['scallion'], name: '蔥花煎蛋', emoji: '🌿🍳', bestMethod: '煎', praise: '煎至邊緣金黃微脆的雞蛋加上翠綠蔥花，香氣撲鼻！' },
+      { keys: ['corn'], name: '玉米炒蛋', emoji: '🌽🍳', bestMethod: '炒', praise: '金黃色的玉米粒顆顆清甜爽脆，色彩繽紛又營養！' },
+      { keys: ['ham', 'cheese'], name: '火腿起司蛋捲', emoji: '🧀🥓', bestMethod: '煎', praise: '香濃融化的起司搭配火腿，切開後美味令人驚喜！' },
+      { keys: ['ham'], name: '火腿滑蛋', emoji: '🥓🍳', bestMethod: '炒', praise: '經典的茶餐廳家常風味，建議減少鹽分更加健康！' },
+      { keys: ['mushroom'], name: '香菇蒸蛋', emoji: '🍄🍮', bestMethod: '蒸', praise: '香菇的鮮美香氣完全融入嫩滑蒸蛋中，營養又暖胃！' },
+      { keys: ['spinach'], name: '菠菜嫩蛋捲', emoji: '🥬🍳', bestMethod: '煎', praise: '翠綠的菠菜與金黃蛋液交織，富含鐵質與維生素！' },
+      { keys: ['tofu'], name: '滑豆腐蒸蛋', emoji: '🧈🍮', bestMethod: '蒸', praise: '雙重滑嫩口感，同時攝取植物性與動物性蛋白質！' },
+      { keys: ['cheese'], name: '起司煎蛋捲', emoji: '🧀🍳', bestMethod: '煎', praise: '濃郁的起司奶香與蛋香交融，提供滿滿的鈣質能量！' }
+    ];
+
+    const QUIZ_POOL = [
+      {
+        q: '雞蛋中的哪一種營養素最有助於小學五年級同學「長高與修補肌肉」？',
+        options: ['蛋白質', '糖分', '鹽分'],
+        answer: 0,
+        explain: '蛋白質是構成肌肉與細胞的重要原料，能夠幫助身體健康成長。'
+      },
+      {
+        q: '哪一種營養素對「提升記憶力與學習專注力」最有幫助？',
+        options: ['卵磷脂與膽鹼', '反式脂肪', '人工色素'],
+        answer: 0,
+        explain: '蛋黃含有豐富的卵磷脂與膽鹼，是維護大腦健康的優質營養素。'
+      },
+      {
+        q: '在香港市場挑選新鮮雞蛋時，輕輕搖晃應該會有什麼感覺？',
+        options: ['沒有聲音，內部飽滿', '發出明顯的「咯咯」水聲', '蛋殼越光滑越新鮮'],
+        answer: 0,
+        explain: '新鮮雞蛋內部飽滿且氣室小，因此輕輕搖晃時不會發出聲音。'
+      },
+      {
+        q: '雞蛋中的「維生素 A 與葉黃素」主要保護人體的哪一個部位？',
+        options: ['眼睛', '頭髮', '指甲'],
+        answer: 0,
+        explain: '葉黃素與維生素 A 有助於保護視力，減少長時間閱讀或使用螢幕的疲勞。'
+      },
+      {
+        q: '若希望攝取較少油脂、吃得更健康，建議優先選擇哪一種烹調方式？',
+        options: ['蒸蛋或水煮蛋', '高溫油炸蛋', '重油乾煎蛋'],
+        answer: 0,
+        explain: '蒸與水煮無須使用大量烹調用油，能完整保留雞蛋的原汁原味與營養。'
+      }
+    ];
+
+    // 3. 遊戲全域狀態
+    const state = {
+      selectedEgg: null,
+      selectedPartners: [],
+      selectedRecipe: null,
+      selectedMethod: null,
+      quizAnswers: {},
+      quizStarsEarned: 0,
+      totalStars: 0,
+      collectedDishes: []
+    };
+
+    // 第二站 Canvas 物理動畫狀態
+    const cookSim = {
+      step: 1, // 1: 拖曳打蛋, 2: 畫圈攪拌, 3: 拖曳配料, 4: 開火烹煮
+      progress: 0, // 0 ~ 100
+      pointerDown: false,
+      px: 0,
+      py: 0,
+      prevX: 0,
+      prevY: 0,
+      // 步驟 1：打蛋物理
+      eggX: 0,
+      eggY: 0,
+      eggCracked: false,
+      crackAnim: 0, // 0 ~ 1
+      shells: [], // {x, y, vx, vy, rot, vrot, side}
+      yolkDropY: 0,
+      // 步驟 2：畫圈攪拌
+      swirlAngle: 0,
+      stirAccum: 0,
+      // 步驟 3：拖曳配料
+      draggableItems: [], // {id, emoji, name, x, y, homeX, homeY, added, dragging, dropAnim}
+      splashes: [], // {x, y, vx, vy, r, color, alpha}
+      // 步驟 4：烹煮動畫（蒸/煎/炒）
+      holdSteamActive: false,
+      steamParticles: [],
+      oilParticles: [],
+      flipCount: 0,
+      flipAnim: 0, // 0 ~ 1
+      flipSide: 0, // 0: 未翻, 1: 已翻
+      stirFryOffsetX: 0,
+      stirFryAccum: 0,
+      lastSfxTime: 0
+    };
+
+    const canvas = document.getElementById('cookCanvas');
+    const ctx = canvas.getContext('2d');
+    const canvasWrapper = document.getElementById('canvasWrapper');
+
+    function loadSave() {
+      try {
+        const raw = localStorage.getItem('hk_egg_adventure_written_v1');
+        if (raw) {
+          const data = JSON.parse(raw);
+          state.collectedDishes = data.collectedDishes || [];
+          state.totalStars = data.totalStars || 0;
+        }
+      } catch (e) {}
+      document.getElementById('bookCountBadge').textContent = state.collectedDishes.length;
+    }
+
+    function persistSave() {
+      try {
+        localStorage.setItem('hk_egg_adventure_written_v1', JSON.stringify({
+          collectedDishes: state.collectedDishes,
+          totalStars: state.totalStars
+        }));
+      } catch (e) {}
+      document.getElementById('bookCountBadge').textContent = state.collectedDishes.length;
+    }
+
+    function resizeCanvas() {
+      const rect = canvasWrapper.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    window.addEventListener('resize', resizeCanvas);
+
+    function showScreen(screenId, stepNum) {
+      ['screenWelcome', 'screenMarket', 'screenKitchen', 'screenResult'].forEach(id => {
+        document.getElementById(id).classList.add('hidden');
+      });
+      document.getElementById(screenId).classList.remove('hidden');
+
+      const indicator = document.getElementById('stepIndicator');
+      if (stepNum === 0) {
+        indicator.classList.add('hidden');
+      } else {
+        indicator.classList.remove('hidden');
+        updateStepPills(stepNum);
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function updateStepPills(active) {
+      ['step1Pill', 'step2Pill', 'step3Pill'].forEach((id, idx) => {
+        const el = document.getElementById(id);
+        const numSpan = el.querySelector('span');
+        if (idx + 1 === active) {
+          el.className = 'flex items-center gap-1.5 text-[#D63E34]';
+          numSpan.className = 'w-6 h-6 rounded-full bg-[#D63E34] text-white flex items-center justify-center text-xs';
+        } else if (idx + 1 < active) {
+          el.className = 'flex items-center gap-1.5 text-[#2A9D8F]';
+          numSpan.className = 'w-6 h-6 rounded-full bg-[#2A9D8F] text-white flex items-center justify-center text-xs';
+        } else {
+          el.className = 'flex items-center gap-1.5 text-[#B0987E]';
+          numSpan.className = 'w-6 h-6 rounded-full bg-[#E5D3B0] text-white flex items-center justify-center text-xs';
+        }
+      });
+    }
+
+    function goHome() {
+      sfx.playPop();
+      showScreen('screenWelcome', 0);
+    }
+
+    // ==================== 第一站：香港市場採購 ====================
+    function renderMarket() {
+      const eggGrid = document.getElementById('eggListGrid');
+      eggGrid.innerHTML = '';
+      EGG_TYPES.forEach(egg => {
+        const isSel = state.selectedEgg === egg.id;
+        const btn = document.createElement('button');
+        btn.className = `btn-cream rounded-2xl p-3 text-left flex flex-col gap-1 ${isSel ? 'card-selected' : ''}`;
+        btn.innerHTML = `
+          <div class="flex items-center justify-between">
+            <span class="text-3xl">${egg.emoji}</span>
+            ${isSel ? '<span class="text-xs font-black bg-[#FB8500] text-white px-2 py-0.5 rounded-full">已選擇</span>' : ''}
+          </div>
+          <div class="font-black text-base text-[#4A3728]">${egg.name}</div>
+          <div class="text-xs text-[#785E45] leading-snug">${egg.desc}</div>
+        `;
+        btn.onclick = () => {
+          sfx.playPop();
+          state.selectedEgg = egg.id;
+          renderMarket();
+        };
+        eggGrid.appendChild(btn);
+      });
+
+      const ingGrid = document.getElementById('ingredientGrid');
+      ingGrid.innerHTML = '';
+      INGREDIENTS.forEach(item => {
+        const isSel = state.selectedPartners.includes(item.id);
+        const btn = document.createElement('button');
+        btn.className = `btn-cream rounded-2xl p-2.5 flex flex-col items-center justify-center gap-1 ${isSel ? 'card-selected' : ''}`;
+        btn.innerHTML = `
+          <span class="text-3xl">${item.emoji}</span>
+          <span class="font-bold text-xs sm:text-sm text-[#4A3728]">${item.name}</span>
+        `;
+        btn.onclick = () => {
+          sfx.playPop();
+          if (isSel) {
+            state.selectedPartners = state.selectedPartners.filter(id => id !== item.id);
+          } else {
+            if (state.selectedPartners.length >= 2) {
+              const fb = document.getElementById('marketFeedback');
+              fb.classList.remove('hidden');
+              fb.textContent = '🧺 每次最多可選擇 2 種配搭食材，請先取消其中一種再進行選擇。';
+              return;
+            }
+            state.selectedPartners.push(item.id);
+          }
+          document.getElementById('marketFeedback').classList.add('hidden');
+          renderMarket();
+        };
+        ingGrid.appendChild(btn);
+      });
+
+      document.getElementById('partnerCountText').textContent = `已選擇：${state.selectedPartners.length} / 2 種`;
+
+      const basket = document.getElementById('basketContent');
+      if (!state.selectedEgg && state.selectedPartners.length === 0) {
+        basket.innerHTML = `<div class="text-center text-sm text-[#A88D72] py-8">購物籃目前是空的。<br/>請先選擇雞蛋與配搭食材！</div>`;
+      } else {
+        let html = '';
+        if (state.selectedEgg) {
+          const eObj = EGG_TYPES.find(e => e.id === state.selectedEgg);
+          html += `
+            <div class="bg-[#FFF4D6] border-2 border-[#FFD166] rounded-2xl p-2.5 flex items-center gap-2.5">
+              <span class="text-2xl">${eObj.emoji}</span>
+              <div>
+                <div class="font-black text-sm text-[#4A3728]">${eObj.name}</div>
+                <div class="text-[11px] text-[#9C5700]">主要食材 ✓</div>
+              </div>
+            </div>
+          `;
+        }
+        state.selectedPartners.forEach(pid => {
+          const pObj = INGREDIENTS.find(i => i.id === pid);
+          html += `
+            <div class="bg-[#EDF9F7] border-2 border-[#99DDD3] rounded-2xl p-2.5 flex items-center gap-2.5">
+              <span class="text-2xl">${pObj.emoji}</span>
+              <div>
+                <div class="font-black text-sm text-[#4A3728]">${pObj.name}</div>
+                <div class="text-[11px] text-[#1C6B61]">配搭食材 ✓</div>
+              </div>
+            </div>
+          `;
+        });
+        basket.innerHTML = html;
+      }
+
+      document.getElementById('btnGoKitchen').disabled = !(state.selectedEgg && state.selectedPartners.length >= 1);
+    }
+
+    // ==================== 第二站：菜式推薦與多元手勢動畫 ====================
+    function getRecommendedRecipes() {
+      const sel = state.selectedPartners;
+      const matches = RECIPE_DATABASE.filter(r => r.keys.every(k => sel.includes(k)));
+      const partnerNames = sel.map(id => INGREDIENTS.find(i => i.id === id).name).join('與');
+
+      const creative1 = {
+        name: `創意${partnerNames}蒸蛋`,
+        emoji: '🍮✨',
+        bestMethod: '蒸',
+        praise: `運用${partnerNames}製作出滑嫩細膩的創意蒸蛋，十分具有巧思！`
+      };
+      const creative2 = {
+        name: `香煎${partnerNames}蛋餅`,
+        emoji: '🥞✨',
+        bestMethod: '煎',
+        praise: `將${partnerNames}煎製成金黃香脆的蛋餅，色香味俱全！`
+      };
+
+      const result = [...matches];
+      if (!result.some(r => r.bestMethod === '蒸')) result.push(creative1);
+      if (!result.some(r => r.bestMethod === '煎')) result.push(creative2);
+      return result.slice(0, 3);
+    }
+
+    function enterKitchen() {
+      state.selectedRecipe = null;
+      state.selectedMethod = null;
+      document.getElementById('kitchenChoosePanel').classList.remove('hidden');
+      document.getElementById('kitchenPlayPanel').classList.add('hidden');
+      document.getElementById('methodHintText').textContent = '';
+
+      const recipes = getRecommendedRecipes();
+      const rGrid = document.getElementById('recipeOptionsGrid');
+      rGrid.innerHTML = '';
+
+      recipes.forEach(r => {
+        const btn = document.createElement('button');
+        btn.className = 'btn-cream rounded-2xl p-4 text-left flex flex-col gap-1.5';
+        btn.innerHTML = `
+          <div class="text-4xl">${r.emoji}</div>
+          <div class="font-black text-base sm:text-lg text-[#4A3728]">${r.name}</div>
+          <div class="text-xs font-bold text-[#2A9D8F]">推薦方法：${r.bestMethod}</div>
+        `;
+        btn.onclick = () => {
+          sfx.playPop();
+          state.selectedRecipe = r;
+          Array.from(rGrid.children).forEach(c => c.classList.remove('card-selected'));
+          btn.classList.add('card-selected');
+          state.selectedMethod = r.bestMethod;
+          renderCookingMethods();
+          updateStartCookingBtn();
+        };
+        rGrid.appendChild(btn);
+      });
+
+      renderCookingMethods();
+      updateStartCookingBtn();
+      showScreen('screenKitchen', 2);
+    }
+
+    function renderCookingMethods() {
+      const mGrid = document.getElementById('cookingMethodGrid');
+      mGrid.innerHTML = '';
+      COOKING_METHODS.forEach(m => {
+        const isSel = state.selectedMethod === m.id;
+        const btn = document.createElement('button');
+        btn.className = `btn-cream px-5 py-2.5 rounded-2xl font-bold text-sm sm:text-base flex items-center gap-2 ${isSel ? 'card-selected' : ''}`;
+        btn.innerHTML = `<span>${m.emoji}</span><span>${m.name}</span>`;
+        btn.onclick = () => {
+          sfx.playPop();
+          state.selectedMethod = m.id;
+          renderCookingMethods();
+          document.getElementById('methodHintText').textContent = `💡 ${m.tip}`;
+          updateStartCookingBtn();
+        };
+        mGrid.appendChild(btn);
+      });
+
+      if (state.selectedMethod) {
+        const mObj = COOKING_METHODS.find(m => m.id === state.selectedMethod);
+        if (mObj) document.getElementById('methodHintText').textContent = `💡 ${mObj.tip}`;
+      }
+    }
+
+    function updateStartCookingBtn() {
+      document.getElementById('btnStartCookingAction').disabled = !(state.selectedRecipe && state.selectedMethod);
+    }
+
+    function startInteractiveCooking() {
+      sfx.playPop();
+      document.getElementById('kitchenChoosePanel').classList.add('hidden');
+      document.getElementById('kitchenPlayPanel').classList.remove('hidden');
+      document.getElementById('cookingMethodBadge').textContent = `烹調方法：${state.selectedMethod}`;
+      document.getElementById('cookingDishTitle').textContent = state.selectedRecipe.name;
+
+      resizeCanvas();
+      initCookStep(1);
+    }
+
+    function initCookStep(stepNum) {
+      cookSim.step = stepNum;
+      cookSim.progress = 0;
+      cookSim.pointerDown = false;
+      cookSim.holdSteamActive = false;
+
+      const rect = canvasWrapper.getBoundingClientRect();
+      const w = rect.width || 600;
+      const h = rect.height || 340;
+
+      const auxBar = document.getElementById('auxControlBar');
+      auxBar.classList.add('hidden');
+
+      document.getElementById('cookingStepBadge').textContent = `步驟 ${stepNum} / 4`;
+
+      if (stepNum === 1) {
+        cookSim.eggX = w / 2;
+        cookSim.eggY = 66;
+        cookSim.eggCracked = false;
+        cookSim.crackAnim = 0;
+        cookSim.shells = [];
+        cookSim.yolkDropY = 0;
+        setGesturePrompt('步驟一：向下拖曳雞蛋進行打蛋', '請按住上方的雞蛋，向下拖曳至玻璃碗口處敲開蛋殼。');
+      } else if (stepNum === 2) {
+        cookSim.stirAccum = 0;
+        cookSim.swirlAngle = 0;
+        setGesturePrompt('步驟二：畫圈滑動攪拌蛋液', '請在玻璃碗內按住並持續畫圈滑動，將蛋白與蛋黃攪拌均勻。');
+      } else if (stepNum === 3) {
+        cookSim.splashes = [];
+        const count = state.selectedPartners.length;
+        cookSim.draggableItems = state.selectedPartners.map((pid, i) => {
+          const info = INGREDIENTS.find(x => x.id === pid);
+          const hx = count === 1 ? w / 2 : (i === 0 ? w * 0.34 : w * 0.66);
+          return {
+            id: pid,
+            emoji: info.emoji,
+            name: info.name,
+            homeX: hx,
+            homeY: 66,
+            x: hx,
+            y: 66,
+            added: false,
+            dragging: false
+          };
+        });
+        setGesturePrompt('步驟三：拖曳配料投入碗中', '請將上方準備好的配搭食材，逐一拖曳至下方的玻璃碗中。');
+      } else if (stepNum === 4) {
+        cookSim.steamParticles = [];
+        cookSim.oilParticles = [];
+        cookSim.flipCount = 0;
+        cookSim.flipAnim = 0;
+        cookSim.flipSide = 0;
+        cookSim.stirFryAccum = 0;
+        cookSim.stirFryOffsetX = 0;
+
+        if (state.selectedMethod === '蒸') {
+          setGesturePrompt('步驟四：長按維持穩定蒸氣', '請按住畫布或下方的按鈕維持穩定中火，觀察蒸氣上升與蛋液凝固。');
+          auxBar.classList.remove('hidden');
+        } else if (state.selectedMethod === '煎') {
+          setGesturePrompt('步驟四：滑動鍋鏟翻面煎熟', '請在平底鍋上方左右或上下滑動鍋鏟翻面（需翻面 3 次），使兩面金黃均勻。');
+        } else {
+          setGesturePrompt('步驟四：左右連續滑動翻炒', '請在炒鍋上方左右連續滑動，均勻翻炒雞蛋與配料至金黃熟透！');
+        }
+      }
+      updateCookProgressUI(0);
+    }
+
+    function setGesturePrompt(title, desc) {
+      document.getElementById('gestureTitle').textContent = title;
+      document.getElementById('gestureDesc').textContent = desc;
+    }
+
+    function updateCookProgressUI(pct) {
+      const val = Math.min(100, Math.round(pct));
+      document.getElementById('cookProgressBar').style.width = `${val}%`;
+      document.getElementById('stepPctText').textContent = `${val}%`;
+    }
+
+    function advanceCookStep() {
+      sfx.playWin();
+      if (cookSim.step < 4) {
+        setTimeout(() => initCookStep(cookSim.step + 1), 650);
+      } else {
+        setTimeout(() => enterResultScreen(), 750);
+      }
+    }
+
+    // 4. Canvas 指標互動事件（滑鼠與觸控通用）
+    function getPos(e) {
+      const rect = canvas.getBoundingClientRect();
+      return {
+        x: e.clientX - rect.left,
+        y: e.clientY - rect.top
+      };
+    }
+
+    canvas.addEventListener('pointerdown', (e) => {
+      sfx.init();
+      const pos = getPos(e);
+      cookSim.pointerDown = true;
+      cookSim.px = pos.x;
+      cookSim.py = pos.y;
+      cookSim.prevX = pos.x;
+      cookSim.prevY = pos.y;
+
+      if (cookSim.step === 3) {
+        cookSim.draggableItems.forEach(item => {
+          if (!item.added && Math.hypot(pos.x - item.x, pos.y - item.y) < 42) {
+            item.dragging = true;
+          }
+        });
+      } else if (cookSim.step === 4 && state.selectedMethod === '蒸') {
+        cookSim.holdSteamActive = true;
+      }
+    });
+
+    canvas.addEventListener('pointermove', (e) => {
+      if (!cookSim.pointerDown) return;
+      const pos = getPos(e);
+      const dx = pos.x - cookSim.prevX;
+      const dy = pos.y - cookSim.prevY;
+      const rect = canvasWrapper.getBoundingClientRect();
+      const w = rect.width;
+      const h = rect.height;
+      const bowlX = w / 2;
+      const bowlY = h * 0.68;
+
+      if (cookSim.step === 1 && !cookSim.eggCracked) {
+        // 向下拖曳雞蛋
+        cookSim.eggX = Math.max(w * 0.25, Math.min(w * 0.75, pos.x));
+        cookSim.eggY = Math.max(55, Math.min(bowlY - 38, pos.y));
+        const pct = Math.max(0, Math.min(100, ((cookSim.eggY - 66) / (bowlY - 120)) * 100));
+        updateCookProgressUI(pct);
+
+        if (cookSim.eggY >= bowlY - 65) {
+          // 撞擊碗口，觸發蛋殼裂開與彈飛物理效果
+          cookSim.eggCracked = true;
+          cookSim.yolkDropY = cookSim.eggY;
+          sfx.playCrack();
+          updateCookProgressUI(100);
+          cookSim.shells = [
+            { x: bowlX - 6, y: cookSim.eggY, vx: -3.2, vy: -4.8, rot: 0, vrot: -0.14, side: -1 },
+            { x: bowlX + 6, y: cookSim.eggY, vx: 3.2, vy: -4.8, rot: 0, vrot: 0.14, side: 1 }
+          ];
+          advanceCookStep();
+        }
+      } else if (cookSim.step === 2 && cookSim.progress < 100) {
+        // 畫圈滑動攪拌蛋液
+        const dist = Math.hypot(dx, dy);
+        if (Math.hypot(pos.x - bowlX, pos.y - bowlY) < 130 && dist > 2) {
+          cookSim.swirlAngle += dist * 0.08;
+          cookSim.stirAccum += dist;
+          const pct = Math.min(100, (cookSim.stirAccum / 780) * 100);
+          cookSim.progress = pct;
+          updateCookProgressUI(pct);
+          if (performance.now() - cookSim.lastSfxTime > 180) {
+            sfx.playPop();
+            cookSim.lastSfxTime = performance.now();
+          }
+          if (pct >= 100) advanceCookStep();
+        }
+      } else if (cookSim.step === 3) {
+        // 拖曳配料投入碗中
+        cookSim.draggableItems.forEach(item => {
+          if (item.dragging && !item.added) {
+            item.x = pos.x;
+            item.y = pos.y;
+          }
+        });
+      } else if (cookSim.step === 4 && cookSim.progress < 100) {
+        if (state.selectedMethod === '煎') {
+          // 滑動鍋鏟翻面煎熟
+          if (Math.hypot(dx, dy) > 22 && cookSim.flipAnim <= 0.05) {
+            cookSim.flipAnim = 1.0;
+            cookSim.flipSide = 1 - cookSim.flipSide;
+            cookSim.flipCount++;
+            sfx.playSizzle();
+            spawnOilSparks(bowlX, bowlY - 25, 10);
+            const pct = Math.min(100, (cookSim.flipCount / 3) * 100);
+            cookSim.progress = pct;
+            updateCookProgressUI(pct);
+            if (cookSim.flipCount >= 3) advanceCookStep();
+          }
+        } else if (state.selectedMethod === '炒') {
+          // 左右連續滑動翻炒
+          if (Math.abs(dx) > 4) {
+            cookSim.stirFryOffsetX = Math.max(-45, Math.min(45, dx * 2.5));
+            cookSim.stirFryAccum += Math.abs(dx);
+            const pct = Math.min(100, (cookSim.stirFryAccum / 950) * 100);
+            cookSim.progress = pct;
+            updateCookProgressUI(pct);
+            if (performance.now() - cookSim.lastSfxTime > 150) {
+              sfx.playSizzle();
+              spawnOilSparks(bowlX, bowlY - 25, 5);
+              cookSim.lastSfxTime = performance.now();
+            }
+            if (pct >= 100) advanceCookStep();
+          }
+        }
+      }
+
+      cookSim.prevX = pos.x;
+      cookSim.prevY = pos.y;
+    });
+
+    function releasePointer() {
+      cookSim.pointerDown = false;
+      cookSim.holdSteamActive = false;
+
+      if (cookSim.step === 3) {
+        const rect = canvasWrapper.getBoundingClientRect();
+        const bowlX = rect.width / 2;
+        const bowlY = rect.height * 0.68;
+
+        cookSim.draggableItems.forEach(item => {
+          if (item.dragging) {
+            item.dragging = false;
+            if (Math.hypot(item.x - bowlX, item.y - bowlY) < 115) {
+              item.added = true;
+              sfx.playPop();
+              spawnSplash(bowlX, bowlY - 25, 12);
+              const addedCount = cookSim.draggableItems.filter(i => i.added).length;
+              const pct = (addedCount / cookSim.draggableItems.length) * 100;
+              cookSim.progress = pct;
+              updateCookProgressUI(pct);
+              if (addedCount === cookSim.draggableItems.length) {
+                advanceCookStep();
+              }
+            } else {
+              item.x = item.homeX;
+              item.y = item.homeY;
+            }
+          }
+        });
+      }
+    }
+
+    canvas.addEventListener('pointerup', releasePointer);
+    canvas.addEventListener('pointerleave', releasePointer);
+
+    // 長按蒸氣輔助按鈕
+    const btnHoldSteam = document.getElementById('btnHoldSteam');
+    btnHoldSteam.addEventListener('pointerdown', () => {
+      sfx.init();
+      cookSim.holdSteamActive = true;
+    });
+    ['pointerup', 'pointerleave', 'pointercancel'].forEach(evt => {
+      btnHoldSteam.addEventListener(evt, () => {
+        cookSim.holdSteamActive = false;
+      });
+    });
+
+    function spawnSplash(x, y, count) {
+      for (let i = 0; i < count; i++) {
+        const a = Math.random() * Math.PI * 2;
+        const sp = 2 + Math.random() * 4;
+        cookSim.splashes.push({
+          x, y,
+          vx: Math.cos(a) * sp,
+          vy: Math.sin(a) * sp - 2,
+          r: 4 + Math.random() * 4,
+          color: i % 2 === 0 ? '#FFD166' : '#FFF3C4',
+          alpha: 1
+        });
+      }
+    }
+
+    function spawnOilSparks(x, y, count) {
+      for (let i = 0; i < count; i++) {
+        cookSim.oilParticles.push({
+          x: x + (Math.random() - 0.5) * 90,
+          y: y + (Math.random() - 0.5) * 20,
+          vx: (Math.random() - 0.5) * 3,
+          vy: -(2 + Math.random() * 3),
+          r: 3 + Math.random() * 3,
+          alpha: 1
+        });
+      }
+    }
+
+    // 5. Canvas 動畫主渲染迴圈
+    function renderCookLoop() {
+      if (!document.getElementById('kitchenPlayPanel').classList.contains('hidden')) {
+        const rect = canvasWrapper.getBoundingClientRect();
+        const w = rect.width;
+        const h = rect.height;
+
+        if (w > 0 && h > 0) {
+          ctx.clearRect(0, 0, w, h);
+          const bowlX = w / 2;
+          const bowlY = h * 0.68;
+
+          // 背景廚房溫馨流理台
+          ctx.fillStyle = '#FFF9EB';
+          ctx.fillRect(0, 0, w, h);
+          ctx.fillStyle = '#F2DEC0';
+          ctx.fillRect(0, h * 0.72, w, h * 0.28);
+
+          if (cookSim.step <= 3) {
+            // 繪製玻璃碗與蛋液
+            drawGlassBowl(bowlX, bowlY, cookSim.step, cookSim.progress / 100);
+
+            if (cookSim.step === 1) {
+              // 向下引導箭頭
+              if (!cookSim.eggCracked) {
+                drawArrowHint(w / 2, 118, bowlY - 68);
+                drawWholeEgg(cookSim.eggX, cookSim.eggY);
+              } else {
+                // 蛋殼飛開 + 蛋液滑落入碗動畫
+                cookSim.shells.forEach(sh => {
+                  sh.x += sh.vx;
+                  sh.y += sh.vy;
+                  sh.vy += 0.28;
+                  sh.rot += sh.vrot;
+                  ctx.save();
+                  ctx.translate(sh.x, sh.y);
+                  ctx.rotate(sh.rot);
+                  ctx.fillStyle = '#FFF6E5';
+                  ctx.strokeStyle = '#4A3728';
+                  ctx.lineWidth = 2.5;
+                  ctx.beginPath();
+                  if (sh.side < 0) ctx.arc(0, 0, 22, Math.PI * 0.5, Math.PI * 1.5);
+                  else ctx.arc(0, 0, 22, -Math.PI * 0.5, Math.PI * 0.5);
+                  ctx.closePath();
+                  ctx.fill();
+                  ctx.stroke();
+                  ctx.restore();
+                });
+                if (cookSim.yolkDropY < bowlY - 10) {
+                  cookSim.yolkDropY += 5;
+                  ctx.fillStyle = '#FFB703';
+                  ctx.beginPath();
+                  ctx.arc(bowlX, cookSim.yolkDropY, 15, 0, Math.PI * 2);
+                  ctx.fill();
+                }
+              }
+            } else if (cookSim.step === 2) {
+              // 畫圈箭頭提示
+              ctx.save();
+              ctx.strokeStyle = 'rgba(214, 62, 52, 0.35)';
+              ctx.lineWidth = 3;
+              ctx.setLineDash([8, 6]);
+              ctx.beginPath();
+              ctx.arc(bowlX, bowlY - 15, 62, 0, Math.PI * 2);
+              ctx.stroke();
+              ctx.restore();
+
+              // 筷子攪拌圖示
+              const cx = bowlX + Math.cos(cookSim.swirlAngle) * 28;
+              const cy = bowlY - 22 + Math.sin(cookSim.swirlAngle) * 10;
+              ctx.strokeStyle = '#8C582B';
+              ctx.lineWidth = 6;
+              ctx.lineCap = 'round';
+              ctx.beginPath();
+              ctx.moveTo(cx, cy);
+              ctx.lineTo(cx + 42, cy - 70);
+              ctx.stroke();
+            } else if (cookSim.step === 3) {
+              // 可拖曳的配料
+              cookSim.draggableItems.forEach(item => {
+                if (item.added) return;
+                ctx.save();
+                ctx.fillStyle = '#FFFFFF';
+                ctx.strokeStyle = '#2A9D8F';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.arc(item.x, item.y, 32, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+                ctx.font = '34px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(item.emoji, item.x, item.y + 2);
+                ctx.restore();
+              });
+              updateSplashes();
+            }
+          } else {
+            // 步驟 4：烹煮動畫（蒸、煎、炒）
+            drawCookingStep4(w, h, bowlX, bowlY);
+          }
+        }
+      }
+      requestAnimationFrame(renderCookLoop);
+    }
+
+    function drawWholeEgg(x, y) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.fillStyle = '#FFF5DE';
+      ctx.strokeStyle = '#4A3728';
+      ctx.lineWidth = 3.5;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 26, 33, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      // 高光
+      ctx.fillStyle = '#FFFFFF';
+      ctx.beginPath();
+      ctx.ellipse(-9, -12, 6, 11, -0.3, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawArrowHint(x, y1, y2) {
+      const pulse = Math.sin(performance.now() * 0.008) * 6;
+      ctx.save();
+      ctx.strokeStyle = '#D63E34';
+      ctx.lineWidth = 4;
+      ctx.setLineDash([7, 6]);
+      ctx.beginPath();
+      ctx.moveTo(x, y1 + pulse);
+      ctx.lineTo(x, y2 + pulse);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = '#D63E34';
+      ctx.beginPath();
+      ctx.moveTo(x - 10, y2 - 6 + pulse);
+      ctx.lineTo(x + 10, y2 - 6 + pulse);
+      ctx.lineTo(x, y2 + 10 + pulse);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawGlassBowl(cx, cy, step, ratio) {
+      // 蛋液內容
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(cx, cy - 22, 86, 0, Math.PI, false);
+      ctx.closePath();
+      ctx.clip();
+
+      if (step === 1 && !cookSim.eggCracked) {
+        ctx.fillStyle = 'rgba(255,255,255,0.4)';
+        ctx.fillRect(cx - 90, cy - 30, 180, 110);
+      } else {
+        // 隨著攪拌進度從淺黃混合成均勻金黃
+        ctx.fillStyle = step === 1 ? '#FFF4D6' : (ratio > 0.6 ? '#FFD166' : '#FFE89E');
+        ctx.fillRect(cx - 90, cy - 18, 180, 100);
+        if (step === 2) {
+          // 漩渦線條
+          ctx.strokeStyle = '#FB8500';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          for (let a = 0; a < 10; a++) {
+            const ang = cookSim.swirlAngle + a * 0.55;
+            const r = 8 + a * 5;
+            const sx = cx + Math.cos(ang) * r;
+            const sy = cy - 4 + Math.sin(ang) * (r * 0.25);
+            if (a === 0) ctx.moveTo(sx, sy);
+            else ctx.lineTo(sx, sy);
+          }
+          ctx.stroke();
+        } else if (step === 3) {
+          // 已加入碗中的食材
+          cookSim.draggableItems.forEach((it, idx) => {
+            if (it.added) {
+              ctx.font = '26px sans-serif';
+              ctx.textAlign = 'center';
+              ctx.fillText(it.emoji, cx + (idx === 0 ? -24 : 24), cy - 6);
+            }
+          });
+        }
+      }
+      ctx.restore();
+
+      // 玻璃碗外輪廓
+      ctx.strokeStyle = '#2A9D8F';
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.arc(cx, cy - 22, 88, 0, Math.PI, false);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.ellipse(cx, cy - 22, 88, 16, 0, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    function updateSplashes() {
+      for (let i = cookSim.splashes.length - 1; i >= 0; i--) {
+        const s = cookSim.splashes[i];
+        s.x += s.vx;
+        s.y += s.vy;
+        s.vy += 0.2;
+        s.alpha -= 0.03;
+        if (s.alpha <= 0) {
+          cookSim.splashes.splice(i, 1);
+          continue;
+        }
+        ctx.save();
+        ctx.globalAlpha = s.alpha;
+        ctx.fillStyle = s.color;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    function drawCookingStep4(w, h, cx, cy) {
+      const m = state.selectedMethod;
+      const done = cookSim.progress / 100;
+
+      // 蒸汽模式自動累積進度
+      if (m === '蒸' && cookSim.holdSteamActive && cookSim.progress < 100) {
+        cookSim.progress = Math.min(100, cookSim.progress + 0.85);
+        updateCookProgressUI(cookSim.progress);
+        if (Math.random() < 0.35) {
+          cookSim.steamParticles.push({
+            x: cx + (Math.random() - 0.5) * 140,
+            y: cy - 35,
+            r: 10 + Math.random() * 10,
+            vy: -(1.2 + Math.random() * 1.4),
+            alpha: 0.65
+          });
+        }
+        if (cookSim.progress >= 100) {
+          cookSim.holdSteamActive = false;
+          advanceCookStep();
+        }
+      }
+
+      // 爐火橘紅火焰
+      if ((m === '蒸' && cookSim.holdSteamActive) || m === '煎' || m === '炒') {
+        for (let i = -3; i <= 3; i++) {
+          const fh = 18 + Math.sin(performance.now() * 0.02 + i) * 7;
+          ctx.fillStyle = '#FB8500';
+          ctx.beginPath();
+          ctx.moveTo(cx + i * 24 - 8, cy + 44);
+          ctx.lineTo(cx + i * 24, cy + 44 - fh);
+          ctx.lineTo(cx + i * 24 + 8, cy + 44);
+          ctx.closePath();
+          ctx.fill();
+        }
+      }
+
+      // 鍋具與食物
+      if (m === '蒸') {
+        // 竹蒸籠
+        ctx.fillStyle = '#C9965B';
+        ctx.strokeStyle = '#7A4E24';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.roundRect(cx - 105, cy - 32, 210, 68, 16);
+        ctx.fill();
+        ctx.stroke();
+
+        // 凝固蛋液
+        ctx.fillStyle = done > 0.6 ? '#FFE28A' : '#FFF3C4';
+        ctx.beginPath();
+        ctx.ellipse(cx, cy - 32, 88, 18, 0, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        // 翻面/翻炒偏移
+        cookSim.stirFryOffsetX *= 0.85;
+        if (cookSim.flipAnim > 0) cookSim.flipAnim = Math.max(0, cookSim.flipAnim - 0.06);
+        const jumpY = -Math.sin(cookSim.flipAnim * Math.PI) * 58;
+
+        ctx.save();
+        ctx.translate(cx + cookSim.stirFryOffsetX, cy);
+
+        // 平底鍋 / 炒鍋
+        ctx.fillStyle = '#2B2B2B';
+        ctx.strokeStyle = '#555555';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.arc(0, -18, 108, 0, Math.PI, false);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // 鍋內金黃雞蛋
+        ctx.save();
+        ctx.translate(0, -24 + jumpY);
+        ctx.rotate(cookSim.flipAnim * Math.PI);
+        ctx.fillStyle = done > 0.6 ? '#F4A261' : '#FFD166';
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 74, 20, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#B55400';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.restore();
+      }
+
+      // 更新白色蒸氣
+      for (let i = cookSim.steamParticles.length - 1; i >= 0; i--) {
+        const s = cookSim.steamParticles[i];
+        s.y += s.vy;
+        s.r += 0.35;
+        s.alpha -= 0.014;
+        if (s.alpha <= 0) {
+          cookSim.steamParticles.splice(i, 1);
+          continue;
+        }
+        ctx.save();
+        ctx.globalAlpha = s.alpha;
+        ctx.fillStyle = '#FFFFFF';
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // 更新油花粒子
+      for (let i = cookSim.oilParticles.length - 1; i >= 0; i--) {
+        const o = cookSim.oilParticles[i];
+        o.x += o.vx;
+        o.y += o.vy;
+        o.vy += 0.16;
+        o.alpha -= 0.04;
+        if (o.alpha <= 0) {
+          cookSim.oilParticles.splice(i, 1);
+          continue;
+        }
+        ctx.save();
+        ctx.globalAlpha = o.alpha;
+        ctx.fillStyle = '#FFD166';
+        ctx.beginPath();
+        ctx.arc(o.x, o.y, o.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    // ==================== 第三站：營養價值教室與小測驗 ====================
+    function enterResultScreen() {
+      const r = state.selectedRecipe;
+      document.getElementById('finalDishEmoji').textContent = r.emoji;
+      document.getElementById('finalDishName').textContent = `${r.name}（${state.selectedMethod}）`;
+      document.getElementById('finalDishPraise').textContent = r.praise;
+
+      if (!state.collectedDishes.some(d => d.name === r.name)) {
+        state.collectedDishes.push({ name: r.name, emoji: r.emoji, method: state.selectedMethod });
+        persistSave();
+      }
+
+      document.getElementById('partnerNutritionText').innerHTML = state.selectedPartners.map(pid => {
+        const p = INGREDIENTS.find(i => i.id === pid);
+        return `<div><strong>${p.emoji} ${p.name}：</strong>${p.benefit}</div>`;
+      }).join('');
+
+      renderQuiz();
+      showScreen('screenResult', 3);
+    }
+
+    function renderQuiz() {
+      state.quizAnswers = {};
+      state.quizStarsEarned = 0;
+      document.getElementById('quizScoreBadge').textContent = '已獲得星星：0 / 2 ⭐';
+
+      const shuffled = [...QUIZ_POOL].sort(() => Math.random() - 0.5).slice(0, 2);
+      const container = document.getElementById('quizContainer');
+      container.innerHTML = '';
+
+      shuffled.forEach((item, qIdx) => {
+        const card = document.createElement('div');
+        card.className = 'bg-[#FFFBF0] border-2 border-[#F0D9A8] rounded-2xl p-3.5 sm:p-4';
+        card.innerHTML = `
+          <div class="font-bold text-sm sm:text-base text-[#4A3728] mb-2.5">問題 ${qIdx + 1}：${item.q}</div>
+          <div class="flex flex-wrap gap-2" id="qOpts_${qIdx}"></div>
+          <div class="mt-2 text-xs font-bold hidden" id="qFb_${qIdx}"></div>
+        `;
+        container.appendChild(card);
+
+        const optsDiv = card.querySelector(`#qOpts_${qIdx}`);
+        const fbDiv = card.querySelector(`#qFb_${qIdx}`);
+
+        item.options.forEach((optText, optIdx) => {
+          const b = document.createElement('button');
+          b.className = 'btn-cream px-4 py-2 rounded-xl text-xs sm:text-sm font-bold';
+          b.textContent = optText;
+          b.onclick = () => {
+            if (state.quizAnswers[qIdx]) return;
+            state.quizAnswers[qIdx] = true;
+            fbDiv.classList.remove('hidden');
+
+            if (optIdx === item.answer) {
+              sfx.playWin();
+              b.className = 'btn-green px-4 py-2 rounded-xl text-xs sm:text-sm font-bold';
+              fbDiv.className = 'mt-2 text-xs sm:text-sm font-bold text-[#1C6B61]';
+              fbDiv.textContent = `✅ 答對了！獲得 1 顆星星 ⭐ — ${item.explain}`;
+              state.quizStarsEarned++;
+              state.totalStars++;
+              persistSave();
+              document.getElementById('quizScoreBadge').textContent = `已獲得星星：${state.quizStarsEarned} / 2 ⭐`;
+            } else {
+              sfx.playCrack();
+              b.className = 'bg-[#FFE5E3] border-2 border-[#D63E34] text-[#D63E34] px-4 py-2 rounded-xl text-xs sm:text-sm font-bold';
+              fbDiv.className = 'mt-2 text-xs sm:text-sm font-bold text-[#D63E34]';
+              fbDiv.textContent = `❌ 再接再厲！正確答案是「${item.options[item.answer]}」— ${item.explain}`;
+            }
+          };
+          optsDiv.appendChild(b);
+        });
+      });
+    }
+
+    function openBookModal() {
+      sfx.playPop();
+      const grid = document.getElementById('bookGrid');
+      grid.innerHTML = '';
+
+      if (state.collectedDishes.length === 0) {
+        grid.innerHTML = `<div class="col-span-full text-center text-sm text-[#A88D72] py-10">尚未解鎖任何料理，請先前往市場採購並完成第一道蛋料理！</div>`;
+      } else {
+        state.collectedDishes.forEach(d => {
+          const card = document.createElement('div');
+          card.className = 'bg-[#FFF8E6] border-2 border-[#FFD166] rounded-2xl p-3 text-center';
+          card.innerHTML = `
+            <div class="text-4xl mb-1">${d.emoji}</div>
+            <div class="font-black text-sm text-[#4A3728]">${d.name}</div>
+            <div class="text-[11px] font-bold text-[#2A9D8F] mt-0.5">烹調方法：${d.method}</div>
+          `;
+          grid.appendChild(card);
+        });
+      }
+
+      document.getElementById('bookStatsText').textContent = `累計已解鎖：${state.collectedDishes.length} 道菜式`;
+      document.getElementById('totalStarsText').textContent = `測驗總星星：${state.totalStars} ⭐`;
+      document.getElementById('bookModal').classList.remove('hidden');
+    }
+
+    // ==================== 按鈕事件綁定 ====================
+    document.getElementById('btnStartGame').addEventListener('click', () => {
+      sfx.playPop();
+      state.selectedEgg = null;
+      state.selectedPartners = [];
+      renderMarket();
+      showScreen('screenMarket', 1);
+    });
+
+    document.getElementById('btnEggTip').addEventListener('click', () => {
+      sfx.playPop();
+      document.getElementById('eggTipBox').classList.toggle('hidden');
+    });
+
+    document.getElementById('btnGoKitchen').addEventListener('click', () => {
+      sfx.playPop();
+      enterKitchen();
+    });
+
+    document.getElementById('btnBackToMarket').addEventListener('click', () => {
+      sfx.playPop();
+      showScreen('screenMarket', 1);
+    });
+
+    document.getElementById('btnStartCookingAction').addEventListener('click', startInteractiveCooking);
+
+    document.getElementById('btnCookAgain').addEventListener('click', () => {
+      sfx.playPop();
+      state.selectedEgg = null;
+      state.selectedPartners = [];
+      renderMarket();
+      showScreen('screenMarket', 1);
+    });
+
+    document.getElementById('btnOpenBook').addEventListener('click', openBookModal);
+    document.getElementById('btnResultOpenBook').addEventListener('click', openBookModal);
+    document.getElementById('btnCloseBook').addEventListener('click', () => {
+      document.getElementById('bookModal').classList.add('hidden');
+    });
+
+    document.getElementById('btnMute').addEventListener('click', (e) => {
+      const muted = sfx.toggleMute();
+      e.currentTarget.textContent = muted ? '🔇' : '🔊';
+    });
+
+    window.onload = function () {
+      loadSave();
+      requestAnimationFrame(renderCookLoop);
+    };
+  </script>
+</body>
+</html>
